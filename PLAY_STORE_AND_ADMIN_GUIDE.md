@@ -3,7 +3,7 @@
 Aapke project mein ab **3 interconnected parts** ready hain:
 1. **The Game (`index.html` + `css/` + `js/`):** 2025–2026 Hybrid-Casual Game (*Classic 8x8 Blitz* + *Color Gate Rush* + *Neon Island Meta* + *Smart AdManager*).
 2. **Live Admin Panel (`admin.html` + `js/adminPanel.js` + `js/remoteConfig.js`):** AdMob Unit IDs, Placement Kill-Switches, Anti-Churn Guardrails, 2x Coin Events, Announcements, aur Maintenance Mode control karne ke liye.
-3. **Android Studio Project (`android_app/`):** Real **Google AdMob SDK (`25.6.0`)** + **WebViewAssetLoader** Kotlin wrapper jo Play Store ke liye `.aab` (App Bundle) aur `.apk` banata hai.
+3. **Android Studio Project (`android_app/`):** Real **Google AdMob SDK (`24.2.0`)** + **WebViewAssetLoader** Kotlin wrapper jo Play Store ke liye `.aab` (App Bundle) aur `.apk` banata hai.
 
 ---
 
