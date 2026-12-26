@@ -50,13 +50,14 @@ jobs:
 
       - name: Decode Optional Release Keystore
         id: signing
-        if: ${{ secrets.KEYSTORE_BASE64 != '' }}
         working-directory: android_app
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
-          echo "$KEYSTORE_BASE64" | base64 -d > app/release-keystore.jks
-          echo "store_file=$PWD/app/release-keystore.jks" >> "$GITHUB_OUTPUT"
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > app/release-keystore.jks
+            echo "store_file=$PWD/app/release-keystore.jks" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Build Debug APK
         working-directory: android_app
