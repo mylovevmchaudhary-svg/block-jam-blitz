@@ -92,6 +92,18 @@
     <main id="screen-home" class="screen active">
       <div id="home-announcement-bar" class="announce-strip hidden"></div>
 
+      <!-- Instant Guest / Player ID Bar (No Login Required) -->
+      <button id="btn-open-profile" class="guest-strip" title="Player Profile & Guest Backup">
+        <span class="guest-left">
+          <span class="guest-avatar"><span class="svg-ico sm" data-ico="user"></span></span>
+          <span class="guest-meta">
+            <strong id="home-player-name">Guest Player</strong>
+            <span id="home-player-id">ID: BJB-000000 • Instant Play</span>
+          </span>
+        </span>
+        <span id="home-auth-pill" class="mode-pill cyan-pill">GUEST</span>
+      </button>
+
       <!-- Daily Retention Bar -->
       <section class="retention-strip">
         <button id="btn-open-streak" class="mini-card">
@@ -415,6 +427,59 @@
           <button id="btn-lvl-jump" class="btn btn-sm btn-cyan">Jump</button>
         </div>
         <div id="gate-levels-grid" class="levels-grid scroll-body"></div>
+      </div>
+    </div>
+
+    <!-- ==================== GUEST PROFILE & ID LINK MODAL ==================== -->
+    <div id="modal-profile" class="overlay hidden" aria-hidden="true">
+      <div class="modal-card wide-modal">
+        <div class="modal-head">
+          <h2>Player Profile</h2>
+          <button class="icon-btn close-modal" data-close="modal-profile"><span class="svg-ico" data-ico="close"></span></button>
+        </div>
+        <div class="scroll-body">
+          <div class="profile-box">
+            <div class="profile-row">
+              <span class="muted-note">Mode</span>
+              <span id="prof-mode-badge" class="mode-pill cyan-pill">GUEST (INSTANT PLAY)</span>
+            </div>
+            <div class="profile-row">
+              <span class="muted-note">Player ID</span>
+              <strong id="prof-player-id">BJB-000000</strong>
+            </div>
+          </div>
+
+          <div class="profile-section">
+            <label class="prof-label">Display Name
+              <div class="prof-inline">
+                <input id="prof-name-input" type="text" maxlength="20" placeholder="Guest Player" />
+                <button id="btn-save-profile-name" class="btn btn-sm btn-primary">Save</button>
+              </div>
+            </label>
+          </div>
+
+          <div class="profile-section">
+            <label class="prof-label">Optional Player ID / Email Link (No Password Needed)
+              <div class="prof-inline">
+                <input id="prof-link-input" type="email" placeholder="yourname@gmail.com (Optional)" />
+                <button id="btn-link-account" class="btn btn-sm btn-cyan">Link</button>
+              </div>
+            </label>
+            <button id="btn-unlink-account" class="btn btn-sm btn-ghost hidden">Switch Back to Guest</button>
+            <p class="muted-note" style="text-align:left;margin-top:4px;">You can always play full game without logging in. Linking saves your identity label with your Guest progress.</p>
+          </div>
+
+          <div class="profile-section">
+            <strong style="font-size:12px;">Offline Progress Backup Code</strong>
+            <div class="prof-inline">
+              <button id="btn-copy-backup" class="btn btn-sm btn-gold" style="flex:1;">Copy Save Code</button>
+            </div>
+            <div class="prof-inline" style="margin-top:6px;">
+              <input id="prof-restore-input" type="text" placeholder="Paste BJB1:... code to restore" />
+              <button id="btn-restore-backup" class="btn btn-sm btn-glass">Restore</button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 

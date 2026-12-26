@@ -349,8 +349,25 @@
     });
   }
 
+  // ==================== GUEST PROFILE & ID LINK ====================
+  function renderProfile() {
+    const p = window.BJB.Storage.state.profile;
+    const isLinked = p.mode === "linked" && p.linkedId;
+    const badge = document.getElementById("prof-mode-badge");
+    badge.textContent = isLinked ? "LINKED ID" : "GUEST (INSTANT PLAY)";
+    badge.className = `mode-pill ${isLinked ? "gold-pill" : "cyan-pill"}`;
+    document.getElementById("prof-player-id").textContent = p.playerId;
+    document.getElementById("prof-name-input").value = p.displayName || "Guest Player";
+    document.getElementById("prof-link-input").value = p.linkedId || "";
+    document.getElementById("btn-unlink-account").classList.toggle("hidden", !isLinked);
+  }
+
   window.BJB = window.BJB || {};
   window.BJB.ShopAndEvents = {
+    openProfile() {
+      renderProfile();
+      window.BJB.UI.openModal("modal-profile");
+    },
     openShop() {
       renderShop();
       window.BJB.UI.openModal("modal-shop");
@@ -398,8 +415,80 @@
         window.BJB.Audio.win();
         window.BJB.UI.refreshHud();
         window.BJB.UI.refreshBoosterBadges();
-        window.BJB.UI.toast(`📅 Day ${idx + 1} Claimed: ${STREAK_REWARDS[idx].label}`);
+        window.BJB.UI.toast(`Day ${idx + 1} Claimed: ${STREAK_REWARDS[idx].label}`);
         renderStreak();
+      });
+
+      document.getElementById("btn-save-profile-name").addEventListener("click", () => {
+        const val = document.getElementById("prof-name-input").value.trim();
+        if (!val) {
+          window.BJB.UI.toast("Enter a display name!");
+          return;
+        }
+        window.BJB.Storage.state.profile.displayName = val.slice(0, 20);
+        window.BJB.Storage.save();
+        window.BJB.Audio.coin();
+        window.BJB.UI.refreshHud();
+        renderProfile();
+        window.BJB.UI.toast("Profile name saved!");
+      });
+
+      document.getElementById("btn-link-account").addEventListener("click", () => {
+        const email = document.getElementById("prof-link-input").value.trim();
+        if (!email || !email.includes("@")) {
+          window.BJB.UI.toast("Enter a valid email or Player ID!");
+          return;
+        }
+        const p = window.BJB.Storage.state.profile;
+        p.mode = "linked";
+        p.linkedId = email;
+        if (!p.displayName || p.displayName === "Guest Player") {
+          p.displayName = email.split("@")[0].slice(0, 20);
+        }
+        window.BJB.Storage.save();
+        window.BJB.Audio.win();
+        window.BJB.UI.refreshHud();
+        renderProfile();
+        window.BJB.UI.toast("ID linked! Progress kept intact.");
+      });
+
+      document.getElementById("btn-unlink-account").addEventListener("click", () => {
+        const p = window.BJB.Storage.state.profile;
+        p.mode = "guest";
+        p.linkedId = "";
+        window.BJB.Storage.save();
+        window.BJB.Audio.button();
+        window.BJB.UI.refreshHud();
+        renderProfile();
+        window.BJB.UI.toast("Switched back to Guest Mode.");
+      });
+
+      document.getElementById("btn-copy-backup").addEventListener("click", async () => {
+        const code = window.BJB.Storage.exportRecoveryCode();
+        if (!code) return;
+        try {
+          await navigator.clipboard.writeText(code);
+          window.BJB.Audio.coin();
+          window.BJB.UI.toast("Backup code copied! Keep it safe.");
+        } catch (_) {
+          document.getElementById("prof-restore-input").value = code;
+          window.BJB.UI.toast("Backup code placed in box — copy it!");
+        }
+      });
+
+      document.getElementById("btn-restore-backup").addEventListener("click", () => {
+        const raw = document.getElementById("prof-restore-input").value;
+        if (!window.BJB.Storage.importRecoveryCode(raw)) {
+          window.BJB.UI.toast("Invalid backup code!");
+          return;
+        }
+        window.BJB.UI.applyTheme(window.BJB.Storage.state.activeSkin || "neon");
+        window.BJB.AdManager.syncBanner(false);
+        window.BJB.UI.refreshHud();
+        window.BJB.UI.refreshBoosterBadges();
+        renderProfile();
+        window.BJB.Audio.win();
+        window.BJB.UI.toast("Progress restored successfully!");
       });
     }
   };

@@ -28,7 +28,8 @@
     island: `<svg viewBox="0 0 36 36" fill="none"><ellipse cx="18" cy="27" rx="14" ry="5" fill="#0ea5e9" fill-opacity="0.35"/><path d="M7 25c3-5 19-5 22 0-4 2.5-18 2.5-22 0z" fill="#10b981"/><path d="M16 21V10l5 3-5 2" stroke="#fde047" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="11" y="16" width="5" height="6" rx="1" fill="#a855f7"/></svg>`,
     chest: `<svg viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linejoin="round"><rect x="3" y="8" width="18" height="12" rx="2" fill="#f59e0b" fill-opacity="0.22"/><path d="M3 12h18"/><path d="M10 12v3h4v-3"/></svg>`,
     piggy: `<svg viewBox="0 0 24 24" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 11c0-3.3-3-6-7-6s-7 2.7-7 6c0 2 1 3.7 2.6 4.8L7 19h2.5l.8-1.5c.5.1 1.1.2 1.7.2s1.2-.1 1.7-.2l.8 1.5H17l-.6-3.2C18 14.7 19 13 19 11z"/><path d="M19 10h2v3h-2"/><circle cx="9.5" cy="10" r="0.8" fill="#f472b6"/></svg>`,
-    shield: `<svg viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.1" stroke-linejoin="round"><path d="M12 2 4 6v6c0 5.2 3.4 9.6 8 11 4.6-1.4 8-5.8 8-11V6l-8-4z"/><path d="m9 12 2 2 4-4"/></svg>`
+    shield: `<svg viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.1" stroke-linejoin="round"><path d="M12 2 4 6v6c0 5.2 3.4 9.6 8 11 4.6-1.4 8-5.8 8-11V6l-8-4z"/><path d="m9 12 2 2 4-4"/></svg>`,
+    user: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.8 3.6-6 8-6s8 2.2 8 6"/></svg>`
   };
 
   function hydrateIcons() {

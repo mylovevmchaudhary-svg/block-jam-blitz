@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root_container"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#090D1A">
+    android:fitsSystemWindows="false"
+    android:background="#070B16">
 
     <WebView
         android:id="@+id/game_webview"
@@ -11,7 +13,7 @@
         android:layout_height="0dp"
         android:layout_weight="1" />
 
-    <!-- Dedicated Safe-Zone Container for Native AdMob Adaptive Banner (B1) -->
+    <!-- Dedicated Safe-Zone Container for Native AdMob Adaptive Banner -->
     <FrameLayout
         android:id="@+id/ad_banner_container"
         android:layout_width="match_parent"

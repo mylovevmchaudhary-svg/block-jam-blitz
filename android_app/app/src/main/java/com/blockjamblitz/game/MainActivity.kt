@@ -9,8 +9,12 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
+import android.widget.LinearLayout
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.WebViewAssetLoader
 
 class MainActivity : AppCompatActivity() {
@@ -21,9 +25,26 @@ class MainActivity : AppCompatActivity() {
   @SuppressLint("SetJavaScriptEnabled")
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
+
+    // Keep system bars cleanly padded on Android 15 (targetSdk 35) edge-to-edge & cutouts
+    WindowCompat.setDecorFitsSystemWindows(window, false)
+    val controller = WindowCompat.getInsetsController(window, window.decorView)
+    controller.isAppearanceLightStatusBars = false
+    controller.isAppearanceLightNavigationBars = false
+
     setContentView(R.layout.activity_main)
 
+    val rootContainer: LinearLayout = findViewById(R.id.root_container)
+    ViewCompat.setOnApplyWindowInsetsListener(rootContainer) { view, windowInsets ->
+      val insets = windowInsets.getInsets(
+        WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+      )
+      view.setPadding(insets.left, insets.top, insets.right, insets.bottom)
+      WindowInsetsCompat.CONSUMED
+    }
+
     webView = findViewById(R.id.game_webview)
+    webView.setBackgroundColor(0xFF070B16.toInt())
     val bannerContainer: FrameLayout = findViewById(R.id.ad_banner_container)
     adBridge = AndroidAdMobBridge(this, webView, bannerContainer)
 

@@ -6,9 +6,24 @@
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   }
 
+  function generatePlayerId() {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let code = "";
+    for (let i = 0; i < 6; i++) {
+      code += chars[Math.floor(Math.random() * chars.length)];
+    }
+    return `BJB-${code}`;
+  }
+
   function defaultState() {
     const now = Date.now();
     return {
+      profile: {
+        mode: "guest",
+        playerId: generatePlayerId(),
+        displayName: "Guest Player",
+        linkedId: ""
+      },
       coins: 250,
       stars: 1,
       piggyCoins: 45,
@@ -70,6 +85,7 @@
       return {
         ...def,
         ...parsed,
+        profile: { ...def.profile, ...(parsed.profile || {}) },
         boosters: { ...def.boosters, ...(parsed.boosters || {}) },
         streak: { ...def.streak, ...(parsed.streak || {}) },
         wheel: { ...def.wheel, ...(parsed.wheel || {}) },
@@ -129,6 +145,40 @@
       if (typeof state.quests[key] === "number") {
         state.quests[key] += amount;
         save();
+      }
+    },
+    exportRecoveryCode() {
+      try {
+        const json = JSON.stringify(state);
+        return "BJB1:" + btoa(unescape(encodeURIComponent(json)));
+      } catch (_) {
+        return "";
+      }
+    },
+    importRecoveryCode(code) {
+      try {
+        const trimmed = String(code || "").trim();
+        if (!trimmed.startsWith("BJB1:")) return false;
+        const json = decodeURIComponent(escape(atob(trimmed.slice(5))));
+        const parsed = JSON.parse(json);
+        if (!parsed || typeof parsed.coins !== "number") return false;
+        const def = defaultState();
+        const merged = {
+          ...def,
+          ...parsed,
+          profile: { ...def.profile, ...(parsed.profile || {}) },
+          boosters: { ...def.boosters, ...(parsed.boosters || {}) },
+          streak: { ...def.streak, ...(parsed.streak || {}) },
+          wheel: { ...def.wheel, ...(parsed.wheel || {}) },
+          quests: { ...def.quests, ...(parsed.quests || {}) },
+          adStats: { ...def.adStats, ...(parsed.adStats || {}) }
+        };
+        Object.keys(state).forEach((k) => delete state[k]);
+        Object.assign(state, merged);
+        save();
+        return true;
+      } catch (_) {
+        return false;
       }
     },
     resetAll() {

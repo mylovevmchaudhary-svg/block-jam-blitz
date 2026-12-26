@@ -28,6 +28,19 @@
     const classicLvl = Math.min(totalLvls, st.classicLevelUnlocked || 1);
     const gateLvl = Math.min(totalLvls, st.gateLevelUnlocked || 1);
 
+    const p = st.profile || { mode: "guest", playerId: "BJB-GUEST", displayName: "Guest Player", linkedId: "" };
+    const nameEl = document.getElementById("home-player-name");
+    const idEl = document.getElementById("home-player-id");
+    const authEl = document.getElementById("home-auth-pill");
+    if (nameEl) nameEl.textContent = p.displayName || "Guest Player";
+    if (idEl) {
+      idEl.textContent = p.mode === "linked" && p.linkedId ? `${p.linkedId} • ${p.playerId}` : `ID: ${p.playerId} • Instant Play`;
+    }
+    if (authEl) {
+      authEl.textContent = p.mode === "linked" && p.linkedId ? "LINKED" : "GUEST";
+      authEl.className = `mode-pill ${p.mode === "linked" && p.linkedId ? "gold-pill" : "cyan-pill"}`;
+    }
+
     document.getElementById("hud-coins").textContent = st.coins;
     document.getElementById("hud-stars").textContent = st.stars;
     document.getElementById("home-best-classic").textContent = st.highScoreClassic;
@@ -349,6 +362,10 @@
     });
 
     // Retention & Shop modals
+    document.getElementById("btn-open-profile").addEventListener("click", () => {
+      window.BJB.Audio.button();
+      window.BJB.ShopAndEvents.openProfile();
+    });
     document.getElementById("pill-coins").addEventListener("click", () => {
       window.BJB.Audio.button();
       window.BJB.ShopAndEvents.openShop();
