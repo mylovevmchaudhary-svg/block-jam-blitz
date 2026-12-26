@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Block Jam Blitz — Admin & Live-Ops Panel</title>
+  <link rel="stylesheet" href="css/admin.css" />
+</head>
+<body>
+  <div class="admin-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-badge">ADMIN CONSOLE</span>
+        <h1>Block Jam Blitz</h1>
+        <p>Live-Ops • AdMob • Play Store</p>
+      </div>
+      <nav class="nav-list">
+        <button class="nav-btn active" data-tab="overview">📊 Analytics &amp; Logs</button>
+        <button class="nav-btn" data-tab="ads">📺 AdMob &amp; Placements</button>
+        <button class="nav-btn" data-tab="guardrails">🛡️ Anti-Churn Guardrails</button>
+        <button class="nav-btn" data-tab="liveops">⚡ Live-Ops &amp; Economy</button>
+        <button class="nav-btn" data-tab="export">🚀 Remote JSON &amp; Publish</button>
+      </nav>
+      <div class="sidebar-footer">
+        <a href="index.html" target="_blank" class="btn btn-cyan full-w">▶ Open Live Game</a>
+        <button id="btn-save-all" class="btn btn-gold full-w">💾 Save &amp; Push Live</button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div>
+          <h2 id="tab-title">Analytics &amp; Player Telemetry</h2>
+          <span id="last-updated-label" class="muted">Config synced locally</span>
+        </div>
+        <div class="topbar-actions">
+          <span id="status-pill" class="pill ok">LIVE SYNC READY</span>
+          <button id="btn-refresh-stats" class="btn btn-ghost">🔄 Refresh</button>
+        </div>
+      </header>
+
+      <!-- TAB 1: OVERVIEW -->
+      <section id="tab-overview" class="tab-panel active">
+        <div class="kpi-grid" id="admin-kpi-grid"></div>
+        <div class="two-col">
+          <div class="card">
+            <h3>Player Save Snapshot (Current Device)</h3>
+            <div id="admin-player-summary" class="kv-list"></div>
+            <div class="btn-row" style="margin-top:6px;">
+              <button id="btn-admin-bypass-grace" class="btn btn-cyan">⚡ Bypass Grace Period (Test Ads)</button>
+              <button id="btn-admin-clear-save" class="btn btn-danger">🗑️ Clear Player Save</button>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Recent Ad Trigger Stream</h3>
+            <div id="admin-ad-logs" class="log-stream"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: ADMOB & PLACEMENTS -->
+      <section id="tab-ads" class="tab-panel">
+        <div class="card">
+          <h3>Google AdMob App &amp; Unit IDs</h3>
+          <p class="muted">Yahan real AdMob IDs daal kar export karein — game aur Android APK bina code edit kiye update ho jayenge.</p>
+          <div class="form-grid">
+            <label>AdMob App ID
+              <input id="cfg-appId" type="text" />
+            </label>
+            <label>Banner Unit ID (B1)
+              <input id="cfg-banner" type="text" />
+            </label>
+            <label>Interstitial Unit ID (I1 / I2)
+              <input id="cfg-interstitial" type="text" />
+            </label>
+            <label>Rewarded Unit ID (R1–R6)
+              <input id="cfg-rewarded" type="text" />
+            </label>
+            <label>App Open Unit ID (O1)
+              <input id="cfg-appOpen" type="text" />
+            </label>
+            <label class="checkbox-row">
+              <input id="cfg-testMode" type="checkbox" />
+              <span>AdMob Test Mode Enabled (Play Store release se pehle OFF karein)</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Placement Kill-Switches (Individual ON/OFF)</h3>
+          <div id="placements-toggles" class="toggle-grid"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: GUARDRAILS -->
+      <section id="tab-guardrails" class="tab-panel">
+        <div class="card">
+          <h3>Anti-Churn &amp; Policy Guardrails</h3>
+          <p class="muted">In limits se Play Store repetitive ad policy violation aur Day-1 uninstalls rukte hain.</p>
+          <div class="form-grid">
+            <label>New User Grace Period (Seconds)
+              <input id="cfg-graceSec" type="number" min="0" max="1800" />
+            </label>
+            <label>Grace Levels Count (First N runs = 0 forced ads)
+              <input id="cfg-graceLevels" type="number" min="0" max="20" />
+            </label>
+            <label>Interstitial Cooldown (Seconds between I1/I2)
+              <input id="cfg-interCooldown" type="number" min="15" max="600" />
+            </label>
+            <label>Post-Rewarded Shield (Seconds after watching R1–R6)
+              <input id="cfg-shieldSec" type="number" min="0" max="600" />
+            </label>
+            <label>Interstitial Level Frequency (Every N transitions)
+              <input id="cfg-interFreq" type="number" min="1" max="10" />
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: LIVE-OPS & ECONOMY -->
+      <section id="tab-liveops" class="tab-panel">
+        <div class="card">
+          <h3>Live-Ops Events, Pricing &amp; Maintenance</h3>
+          <div class="form-grid">
+            <label class="checkbox-row">
+              <input id="cfg-doubleCoin" type="checkbox" />
+              <span>🔥 2x Double Coin Weekend Event (Sabhi wins par double coins!)</span>
+            </label>
+            <label class="checkbox-row">
+              <input id="cfg-maintMode" type="checkbox" />
+              <span>🛠️ Maintenance Mode (Game launch par maintenance popup dikhayega)</span>
+            </label>
+            <label>Maintenance Message
+              <input id="cfg-maintMsg" type="text" />
+            </label>
+            <label>Live Announcement Banner / Toast (Khali chhodne par off)
+              <input id="cfg-announcement" type="text" placeholder="e.g. Weekend 2x Coins Event Live Now!" />
+            </label>
+            <label>Starter Pack Price Label
+              <input id="cfg-starterPrice" type="text" />
+            </label>
+            <label>Remove Ads Price Label
+              <input id="cfg-removeAdsPrice" type="text" />
+            </label>
+            <label>Minimum Supported App Version
+              <input id="cfg-minVersion" type="text" />
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>🔥 5,050+ Level Difficulty &amp; Rewarded Ad Pinch-Points</h3>
+          <p class="muted">Hard difficulty tightens moves/timers so players naturally rely on Boosters (R3) &amp; Second Chance Revives (R1).</p>
+          <div class="form-grid">
+            <label>Total Levels Per Game (5,000+)
+              <input id="cfg-totalLevels" type="number" min="5000" max="20000" />
+            </label>
+            <label>Difficulty Preset
+              <select id="cfg-difficultyMode">
+                <option value="normal">Normal (Casual Friendly)</option>
+                <option value="hard">Hard (High Ad Conversion - Recommended)</option>
+                <option value="extreme">Extreme (Super Hard Pinch-Points)</option>
+              </select>
+            </label>
+            <label>Max R1 Revives Per Level
+              <input id="cfg-maxRevives" type="number" min="1" max="5" />
+            </label>
+            <label>Gate Rush Revive Extra Seconds
+              <input id="cfg-reviveSecs" type="number" min="5" max="60" />
+            </label>
+            <label>Classic Stage Revive Extra Moves
+              <input id="cfg-reviveMoves" type="number" min="2" max="20" />
+            </label>
+            <label class="checkbox-row">
+              <input id="cfg-unlockAll" type="checkbox" />
+              <span>🧪 Unlock All 5,050 Levels (For Testing Any Level Directly)</span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: EXPORT & REMOTE JSON -->
+      <section id="tab-export" class="tab-panel">
+        <div class="card">
+          <h3>Remote Config JSON (Firebase Hosting / GitHub / API)</h3>
+          <p class="muted">Is JSON ko download karke apne server/Firebase Hosting par host karein, aur URL ko <code>js/remoteConfig.js</code> mein <code>REMOTE_CONFIG_URL</code> par set karein.</p>
+          <div class="btn-row">
+            <button id="btn-download-json" class="btn btn-primary">⬇ Download remote_config.json</button>
+            <button id="btn-copy-json" class="btn btn-cyan">📋 Copy JSON</button>
+            <button id="btn-reset-cfg" class="btn btn-danger">↺ Reset Defaults</button>
+          </div>
+          <pre id="json-preview" class="json-box"></pre>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="admin-toast" class="toast hidden"></div>
+
+  <script defer src="js/remoteConfig.js"></script>
+  <script defer src="js/adminPanel.js"></script>
+</body>
+</html>

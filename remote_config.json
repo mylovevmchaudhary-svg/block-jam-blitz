@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-26T12:00:00.000Z",
+  "admob": {
+    "appId": "ca-app-pub-3940256099942544~3347511713",
+    "banner": "ca-app-pub-3940256099942544/6300978111",
+    "interstitial": "ca-app-pub-3940256099942544/1033173712",
+    "rewarded": "ca-app-pub-3940256099942544/5224354917",
+    "appOpen": "ca-app-pub-3940256099942544/9257395921",
+    "testMode": true
+  },
+  "placements": {
+    "R1_SECOND_CHANCE": true,
+    "R2_3X_COINS": true,
+    "R3_BOOSTER": true,
+    "R4_SPIN_WHEEL": true,
+    "R5_MYSTERY_BOX": true,
+    "R6_META_HELPER": true,
+    "I1_LEVEL_END": true,
+    "I2_RESTART": true,
+    "B1_BANNER": true,
+    "O1_APP_OPEN": true
+  },
+  "guardrails": {
+    "gracePeriodSec": 300,
+    "graceLevels": 3,
+    "interstitialCooldownSec": 90,
+    "postRewardedShieldSec": 120,
+    "interstitialFreq": 2
+  },
+  "liveOps": {
+    "doubleCoinEvent": false,
+    "starterPackPrice": "₹149 / $2.99",
+    "removeAdsPrice": "₹99 / $1.99",
+    "announcement": "",
+    "maintenanceMode": false,
+    "maintenanceMessage": "Server maintenance in progress. Please check back in a few minutes!",
+    "minSupportedVersion": "1.0.0",
+    "totalLevels": 5050,
+    "difficultyMode": "hard",
+    "maxRevivesPerLevel": 2,
+    "reviveExtraSeconds": 20,
+    "reviveExtraMoves": 6,
+    "unlockAllLevelsForTesting": false
+  }
+}

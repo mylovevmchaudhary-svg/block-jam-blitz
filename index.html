@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Block Jam Blitz</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body data-theme="neon">
+  <div id="app-shell">
+    <!-- ==================== MAINTENANCE OVERLAY ==================== -->
+    <div id="maintenance-overlay" class="overlay hidden" aria-hidden="true">
+      <div class="ad-card app-open-card">
+        <div class="ad-creative-box">
+          <div class="ad-hero-badge">SERVER UPDATE</div>
+          <h2>Maintenance in Progress</h2>
+          <p id="maintenance-msg">We are upgrading our servers. Please check back in a few minutes!</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== APP OPEN AD OVERLAY ==================== -->
+    <div id="app-open-overlay" class="overlay hidden" aria-hidden="true">
+      <div class="ad-card app-open-card">
+        <div class="ad-badge-row">
+          <span class="ad-tag">SPONSORED</span>
+          <span id="app-open-timer" class="ad-countdown">3s</span>
+        </div>
+        <div class="ad-creative-box">
+          <div class="ad-hero-ring">
+            <span class="svg-ico xl" data-ico="play"></span>
+          </div>
+          <h2>Welcome Back!</h2>
+          <p>Loading your saved island, stages, and daily streak rewards...</p>
+        </div>
+        <button id="btn-skip-app-open" class="btn btn-primary btn-lg" disabled>Continue (3s)</button>
+      </div>
+    </div>
+
+    <!-- ==================== VIDEO AD PLAYER OVERLAY ==================== -->
+    <div id="ad-sim-overlay" class="overlay hidden" aria-hidden="true">
+      <div class="ad-card">
+        <div class="ad-badge-row">
+          <span id="ad-sim-tag" class="ad-tag">SPONSORED VIDEO</span>
+          <span id="ad-sim-countdown" class="ad-countdown">4s</span>
+        </div>
+        <div class="ad-creative-box">
+          <div class="ad-hero-ring">
+            <span id="ad-sim-icon" class="svg-ico xl" data-ico="play"></span>
+          </div>
+          <h2 id="ad-sim-title">Video Reward</h2>
+          <p id="ad-sim-desc">Watch until the timer finishes to unlock your reward.</p>
+          <div class="ad-progress-track">
+            <div id="ad-sim-progress" class="ad-progress-fill"></div>
+          </div>
+        </div>
+        <div class="ad-actions-row">
+          <button id="btn-ad-claim" class="btn btn-gold btn-lg" disabled>Please wait...</button>
+          <button id="btn-ad-abort" class="btn btn-ghost hidden">Skip (No Reward)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TOP HUD BAR ==================== -->
+    <header id="top-bar">
+      <div class="brand-cluster">
+        <button id="btn-nav-home" class="icon-btn hidden" title="Lobby">
+          <span class="svg-ico" data-ico="home"></span>
+        </button>
+        <div class="logo-title">
+          <span class="logo-main">BLOCK JAM BLITZ</span>
+          <span class="logo-sub">PUZZLE EDITION</span>
+        </div>
+      </div>
+      <div class="hud-currencies">
+        <button class="pill coin-pill" id="pill-coins" title="Coins Shop">
+          <span class="svg-ico sm" data-ico="coin"></span>
+          <span id="hud-coins">250</span>
+          <span class="pill-plus">+</span>
+        </button>
+        <div class="pill star-pill" id="pill-stars" title="Island Stars">
+          <span class="svg-ico sm" data-ico="star"></span>
+          <span id="hud-stars">0</span>
+        </div>
+        <button id="btn-sound-toggle" class="icon-btn" title="Sound On/Off">
+          <span class="svg-ico" data-ico="soundOn"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== SCREEN: HOME LOBBY ==================== -->
+    <main id="screen-home" class="screen active">
+      <div id="home-announcement-bar" class="announce-strip hidden"></div>
+
+      <!-- Daily Retention Bar -->
+      <section class="retention-strip">
+        <button id="btn-open-streak" class="mini-card">
+          <span class="svg-ico lg" data-ico="streak"></span>
+          <span class="mini-lbl">Streak</span>
+          <span id="badge-streak" class="notif-dot hidden">!</span>
+        </button>
+        <button id="btn-open-wheel" class="mini-card">
+          <span class="svg-ico lg" data-ico="wheel"></span>
+          <span class="mini-lbl">Spin</span>
+          <span id="badge-wheel" class="notif-dot hidden">1</span>
+        </button>
+        <button id="btn-open-quests" class="mini-card">
+          <span class="svg-ico lg" data-ico="quest"></span>
+          <span class="mini-lbl">Quests</span>
+          <span id="badge-quests" class="notif-dot hidden">!</span>
+        </button>
+        <button id="btn-open-shop" class="mini-card highlight-gold">
+          <span class="svg-ico lg" data-ico="shop"></span>
+          <span class="mini-lbl">Shop</span>
+        </button>
+      </section>
+
+      <!-- Dual High-Earning Game Mode Cards -->
+      <section class="mode-cards">
+        <article class="mode-card classic-card">
+          <div class="mode-card-glow"></div>
+          <div class="mode-badge-row">
+            <span class="mode-pill violet-pill">5,050 STAGES</span>
+            <span class="mode-stat">Stage <strong id="home-classic-level">1</strong> • Best <strong id="home-best-classic">0</strong></span>
+          </div>
+          <h2>Classic 8x8 Blitz</h2>
+          <p>Break multi-ice locks, defuse ticking bombs &amp; trigger 2x Fever Chains before moves run out.</p>
+          <div class="mode-btn-pair">
+            <button id="btn-play-classic" class="btn btn-primary btn-lg">
+              <span class="svg-ico sm" data-ico="play"></span> Stage <span id="home-classic-btn-lvl">1</span>
+            </button>
+            <button id="btn-play-classic-endless" class="btn btn-glass">Endless</button>
+          </div>
+        </article>
+
+        <article class="mode-card gate-card">
+          <div class="mode-card-glow cyan-glow"></div>
+          <div class="mode-badge-row">
+            <span class="mode-pill cyan-pill">5,050 LEVELS</span>
+            <span class="mode-stat">Level <strong id="home-gate-level">1</strong> / 5,050</span>
+          </div>
+          <h2>Color Gate Rush</h2>
+          <p>Slide colored blocks out through glowing portal gates against the clock. Boss puzzle every 5 levels!</p>
+          <button id="btn-play-gate" class="btn btn-cyan btn-lg">
+            <span class="svg-ico sm" data-ico="play"></span> Play Level <span id="home-gate-btn-lvl">1</span>
+          </button>
+        </article>
+      </section>
+
+      <!-- Meta Builder & Bonus Rewards -->
+      <section class="meta-promo-grid">
+        <button id="btn-open-island" class="promo-card island-promo">
+          <div class="promo-left">
+            <span class="promo-eyebrow">ISLAND BUILDER</span>
+            <h3>Neon Cyber Island</h3>
+            <p id="home-island-status">0 / 15 Landmarks Built</p>
+          </div>
+          <div class="promo-art" data-ico="island"></div>
+        </button>
+
+        <div class="side-promo-stack">
+          <button id="btn-mystery-box" class="small-promo mystery-promo">
+            <span class="promo-inline"><span class="svg-ico sm" data-ico="chest"></span> Mystery Crate</span>
+            <span id="mystery-box-sub" class="ad-chip">FREE AD</span>
+          </button>
+          <button id="btn-piggy-open" class="small-promo piggy-promo">
+            <span class="promo-inline"><span class="svg-ico sm" data-ico="piggy"></span> Piggy Bank</span>
+            <span id="home-piggy-coins" class="coin-chip">0 / 300</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Starter / No-Ads Offer -->
+      <section id="home-noads-cta" class="noads-strip">
+        <div class="noads-left">
+          <span class="svg-ico lg" data-ico="shield"></span>
+          <div>
+            <strong>Ad-Free Starter Bundle</strong>
+            <span>Remove all forced ads + 1,000 Coins &amp; Boosters</span>
+          </div>
+        </div>
+        <button id="btn-quick-starter" class="btn btn-gold btn-sm">₹149 / $2.99</button>
+      </section>
+    </main>
+
+    <!-- ==================== SCREEN: CLASSIC 8x8 MODE ==================== -->
+    <section id="screen-classic" class="screen">
+      <div class="gameplay-hud">
+        <div class="stat-box">
+          <span id="classic-left-lbl" class="stat-lbl">STAGE</span>
+          <span id="classic-left-val" class="stat-val">1</span>
+        </div>
+        <div class="fever-box">
+          <div class="fever-label-row">
+            <span id="classic-goal-label">LINES 0/4 • FEVER</span>
+            <span id="classic-combo-tag" class="combo-pill hidden">x2</span>
+          </div>
+          <div class="fever-track">
+            <div id="classic-fever-fill" class="fever-fill"></div>
+          </div>
+        </div>
+        <div class="stat-box">
+          <span id="classic-right-lbl" class="stat-lbl">MOVES</span>
+          <span id="classic-right-val" class="stat-val">12</span>
+        </div>
+        <button id="btn-classic-levels" class="icon-btn" title="Stages">
+          <span class="svg-ico" data-ico="map"></span>
+        </button>
+        <button id="btn-classic-restart" class="icon-btn" title="Restart">
+          <span class="svg-ico" data-ico="restart"></span>
+        </button>
+      </div>
+
+      <div id="classic-hint-bar" class="mode-hint-bar">
+        Drag blocks to clear lines, crack ice &amp; defuse countdown bombs.
+      </div>
+
+      <div class="canvas-stage">
+        <canvas id="classic-canvas" width="440" height="440"></canvas>
+      </div>
+
+      <div id="classic-tray" class="piece-tray">
+        <canvas class="tray-slot" data-slot="0" width="110" height="110"></canvas>
+        <canvas class="tray-slot" data-slot="1" width="110" height="110"></canvas>
+        <canvas class="tray-slot" data-slot="2" width="110" height="110"></canvas>
+      </div>
+
+      <div class="booster-bar">
+        <button class="booster-btn" data-booster="rotate">
+          <span class="svg-ico" data-ico="rotate"></span>
+          <span class="b-name">Rotate</span>
+          <span id="cnt-rotate" class="b-badge">2</span>
+        </button>
+        <button class="booster-btn" data-booster="hammer">
+          <span class="svg-ico" data-ico="hammer"></span>
+          <span class="b-name">Smash 3x3</span>
+          <span id="cnt-hammer" class="b-badge">1</span>
+        </button>
+        <button class="booster-btn" data-booster="bomb">
+          <span class="svg-ico" data-ico="bomb"></span>
+          <span class="b-name">Color Bomb</span>
+          <span id="cnt-bomb" class="b-badge">1</span>
+        </button>
+        <button class="booster-btn" data-booster="undo">
+          <span class="svg-ico" data-ico="undo"></span>
+          <span class="b-name">Undo</span>
+          <span id="cnt-undo" class="b-badge">2</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN: COLOR GATE RUSH MODE ==================== -->
+    <section id="screen-gate" class="screen">
+      <div class="gameplay-hud">
+        <div class="stat-box">
+          <span id="gate-level-lbl" class="stat-lbl">LEVEL</span>
+          <span id="gate-level-num" class="stat-val">1</span>
+        </div>
+        <div class="timer-box">
+          <div class="fever-label-row">
+            <span>TIME LEFT</span>
+            <span id="gate-blocks-left">3 Left</span>
+          </div>
+          <div class="timer-track">
+            <div id="gate-timer-fill" class="timer-fill"></div>
+          </div>
+          <span id="gate-timer-text" class="timer-num">34s</span>
+        </div>
+        <button id="btn-gate-levels" class="icon-btn" title="Levels">
+          <span class="svg-ico" data-ico="map"></span>
+        </button>
+        <button id="btn-gate-restart" class="icon-btn" title="Restart">
+          <span class="svg-ico" data-ico="restart"></span>
+        </button>
+      </div>
+
+      <div id="gate-hint-bar" class="mode-hint-bar">
+        Slide blocks out through matching glowing perimeter gates!
+      </div>
+
+      <div class="canvas-stage">
+        <canvas id="gate-canvas" width="440" height="440"></canvas>
+      </div>
+
+      <div class="booster-bar gate-boosters">
+        <button class="booster-btn" data-gate-booster="freeze">
+          <span class="svg-ico" data-ico="freeze"></span>
+          <span class="b-name">Freeze +12s</span>
+          <span id="cnt-freeze" class="b-badge">2</span>
+        </button>
+        <button class="booster-btn" data-gate-booster="gateHammer">
+          <span class="svg-ico" data-ico="hammer"></span>
+          <span class="b-name">Break Block</span>
+          <span id="cnt-gateHammer" class="b-badge">1</span>
+        </button>
+        <button class="booster-btn" data-gate-booster="magnet">
+          <span class="svg-ico" data-ico="magnet"></span>
+          <span class="b-name">Auto Exit</span>
+          <span id="cnt-magnet" class="b-badge">1</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN: NEON ISLAND META BUILDER ==================== -->
+    <section id="screen-island" class="screen">
+      <div class="island-header">
+        <div>
+          <h2>Neon Cyber Island</h2>
+          <p>Use Stars &amp; Coins to upgrade all 5 landmarks!</p>
+        </div>
+        <span id="island-total-progress" class="mode-pill cyan-pill">0 / 15</span>
+      </div>
+      <div class="island-canvas-wrap">
+        <canvas id="island-canvas" width="440" height="220"></canvas>
+      </div>
+      <div id="island-landmarks-list" class="island-list"></div>
+    </section>
+
+    <!-- ==================== RESULT MODAL (WIN / FAIL) ==================== -->
+    <div id="modal-result" class="overlay hidden" aria-hidden="true">
+      <div class="modal-card result-card">
+        <div id="result-badge-pill" class="mode-pill gold-pill">STAGE CLEAR</div>
+        <h2 id="result-title">Level Complete!</h2>
+        <p id="result-subtitle" class="muted-note">Great clear!</p>
+
+        <div id="result-rewards-box" class="reward-summary">
+          <div class="reward-chip"><span class="svg-ico sm" data-ico="coin"></span> +<span id="result-coins">50</span></div>
+          <div class="reward-chip"><span class="svg-ico sm" data-ico="star"></span> +<span id="result-stars">1</span></div>
+          <div class="reward-chip"><span class="svg-ico sm" data-ico="piggy"></span> +<span id="result-piggy">15</span></div>
+        </div>
+
+        <button id="btn-result-revive" class="btn btn-gold btn-lg hidden">
+          Watch Ad: Second Chance
+        </button>
+
+        <button id="btn-result-3x" class="btn btn-gold btn-lg hidden">
+          Watch Ad: Claim 3x Coins!
+        </button>
+
+        <div class="result-secondary-row">
+          <button id="btn-result-primary" class="btn btn-primary">Continue</button>
+          <button id="btn-result-home" class="btn btn-glass">Lobby</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SHOP & THEMES MODAL ==================== -->
+    <div id="modal-shop" class="overlay hidden" aria-hidden="true">
+      <div class="modal-card wide-modal">
+        <div class="modal-head">
+          <h2>Shop &amp; Themes</h2>
+          <button class="icon-btn close-modal" data-close="modal-shop"><span class="svg-ico" data-ico="close"></span></button>
+        </div>
+        <div id="shop-content" class="scroll-body"></div>
+      </div>
+    </div>
+
+    <!-- ==================== LUCKY SPIN WHEEL MODAL ==================== -->
+    <div id="modal-wheel" class="overlay hidden" aria-hidden="true">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h2>Lucky Spin Wheel</h2>
+          <button class="icon-btn close-modal" data-close="modal-wheel"><span class="svg-ico" data-ico="close"></span></button>
+        </div>
+        <div class="wheel-wrap">
+          <div class="wheel-pointer">▼</div>
+          <canvas id="wheel-canvas" width="270" height="270"></canvas>
+        </div>
+        <p id="wheel-status-text" class="muted-note">1 Free Daily Spin + Bonus Ad Spins</p>
+        <button id="btn-spin-wheel" class="btn btn-gold btn-lg">Spin Now!</button>
+      </div>
+    </div>
+
+    <!-- ==================== 7-DAY STREAK MODAL ==================== -->
+    <div id="modal-streak" class="overlay hidden" aria-hidden="true">
+      <div class="modal-card wide-modal">
+        <div class="modal-head">
+          <h2>7-Day Streak Rewards</h2>
+          <button class="icon-btn close-modal" data-close="modal-streak"><span class="svg-ico" data-ico="close"></span></button>
+        </div>
+        <div id="streak-grid" class="streak-grid"></div>
+        <button id="btn-claim-streak" class="btn btn-primary btn-lg">Claim Today's Reward</button>
+      </div>
+    </div>
+
+    <!-- ==================== DAILY QUESTS MODAL ==================== -->
+    <div id="modal-quests" class="overlay hidden" aria-hidden="true">
+      <div class="modal-card wide-modal">
+        <div class="modal-head">
+          <h2>Daily Quests</h2>
+          <button class="icon-btn close-modal" data-close="modal-quests"><span class="svg-ico" data-ico="close"></span></button>
+        </div>
+        <div id="quests-list" class="scroll-body"></div>
+      </div>
+    </div>
+
+    <!-- ==================== PRO SAGA LEVEL MAP MODAL (1 - 5,050) ==================== -->
+    <div id="modal-gate-levels" class="overlay hidden" aria-hidden="true">
+      <div class="modal-card wide-modal saga-modal">
+        <div class="modal-head">
+          <h2 id="levels-modal-title">Stage Map (5,050)</h2>
+          <button class="icon-btn close-modal" data-close="modal-gate-levels"><span class="svg-ico" data-ico="close"></span></button>
+        </div>
+        <div id="saga-chapter-banner" class="chapter-banner">
+          <span class="chapter-eyebrow">CHAPTER 1</span>
+          <strong id="saga-chapter-name">Neon Docks</strong>
+        </div>
+        <div class="level-pager-bar">
+          <button id="btn-lvl-prev" class="btn btn-sm btn-glass">◀</button>
+          <select id="level-chapter-select" class="lvl-select"></select>
+          <button id="btn-lvl-next" class="btn btn-sm btn-glass">▶</button>
+        </div>
+        <div class="level-jump-bar">
+          <input id="level-jump-input" type="number" inputmode="numeric" aria-label="Jump to level number" min="1" max="5050" placeholder="Enter level (1 - 5050)" />
+          <button id="btn-lvl-jump" class="btn btn-sm btn-cyan">Jump</button>
+        </div>
+        <div id="gate-levels-grid" class="levels-grid scroll-body"></div>
+      </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast-box" class="toast hidden"></div>
+
+    <!-- ==================== BOTTOM BANNER AD SLOT ==================== -->
+    <footer id="ad-banner-footer" class="ad-banner-zone" aria-label="Sponsored Banner">
+      <div id="ad-banner-content" class="banner-inner">
+        <span class="banner-tag">AD</span>
+        <span class="banner-copy">Featured Games &amp; Offers • Upgrade to Ad-Free in Shop</span>
+        <span class="banner-cta">NO ADS</span>
+      </div>
+    </footer>
+  </div>
+
+  <script defer src="js/icons.js"></script>
+  <script defer src="js/storage.js"></script>
+  <script defer src="js/remoteConfig.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/adBridge.js"></script>
+  <script defer src="js/adManager.js"></script>
+  <script defer src="js/classicMode.js"></script>
+  <script defer src="js/gateMode.js"></script>
+  <script defer src="js/metaIsland.js"></script>
+  <script defer src="js/shopAndEvents.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
