@@ -32,9 +32,7 @@ jobs:
           cp css/styles.css android_app/app/src/main/assets/www/css/styles.css
           for f in js/*.js; do
             base=$(basename "$f")
-            if [ "$base" != "adminPanel.js" ]; then
-              cp "$f" "android_app/app/src/main/assets/www/js/$base"
-            fi
+            cp "$f" "android_app/app/src/main/assets/www/js/$base"
           done
 
       - name: Setup Gradle

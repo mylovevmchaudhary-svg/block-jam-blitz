@@ -40,7 +40,6 @@
     "difficultyMode": "hard",
     "maxRevivesPerLevel": 2,
     "reviveExtraSeconds": 20,
-    "reviveExtraMoves": 6,
-    "unlockAllLevelsForTesting": false
+    "reviveExtraMoves": 6
   }
 }

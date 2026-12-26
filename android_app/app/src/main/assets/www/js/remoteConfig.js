@@ -1,19 +1,17 @@
 /**
- * RemoteConfig: Central live configuration shared between Admin Panel (admin.html)
- * and the Game (index.html / Android APK).
+ * RemoteConfig: Read-only live configuration client for Block Jam Blitz.
  * Priority order:
- * 1) Optional live REMOTE_CONFIG_URL (Firebase Hosting / GitHub Raw / API)
- * 2) Local Admin Panel overrides in localStorage ("bjb_admin_remote_config_v1")
- * 3) Optional same-origin ./remote_config.json
- * 4) Built-in defaults
+ * 1) Live HTTPS remote_config.json (updated externally by remote live-ops config)
+ * 2) Cached device remote config in localStorage ("bjb_remote_config_cache_v1")
+ * 3) Built-in defaults
  */
 (function () {
-  const REMOTE_LS_KEY = "bjb_admin_remote_config_v1";
+  const REMOTE_LS_KEY = "bjb_remote_config_cache_v1";
   const REMOTE_CONFIG_URL = "https://raw.githubusercontent.com/mylovevmchaudhary-svg/block-jam-blitz/main/remote_config.json";
 
   const DEFAULT_CONFIG = {
     version: 1,
-    updatedAt: new Date().toISOString(),
+    updatedAt: "2026-12-26T12:00:00.000Z",
     admob: {
       appId: "ca-app-pub-3940256099942544~3347511713",
       banner: "ca-app-pub-3940256099942544/6300978111",
@@ -53,8 +51,7 @@
       difficultyMode: "hard",
       maxRevivesPerLevel: 2,
       reviveExtraSeconds: 20,
-      reviveExtraMoves: 6,
-      unlockAllLevelsForTesting: false
+      reviveExtraMoves: 6
     }
   };
 
@@ -70,9 +67,7 @@
     };
   }
 
-  let activeConfig = deepMerge(DEFAULT_CONFIG, loadLocalOverride());
-
-  function loadLocalOverride() {
+  function loadCachedConfig() {
     try {
       const raw = localStorage.getItem(REMOTE_LS_KEY);
       return raw ? JSON.parse(raw) : null;
@@ -81,6 +76,8 @@
     }
   }
 
+  let activeConfig = deepMerge(DEFAULT_CONFIG, loadCachedConfig());
+
   async function syncFromRemote() {
     const isLocalDev =
       window.location.hostname === "localhost" ||
@@ -88,13 +85,13 @@
       window.location.protocol === "file:";
     const targetUrl = isLocalDev ? "" : REMOTE_CONFIG_URL;
     if (!targetUrl) {
-      activeConfig = deepMerge(DEFAULT_CONFIG, loadLocalOverride());
+      activeConfig = deepMerge(DEFAULT_CONFIG, loadCachedConfig());
       return activeConfig;
     }
     try {
       const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 3000);
-      const res = await fetch(targetUrl, { cache: "no-store", signal: ctrl.signal });
+      const timer = setTimeout(() => ctrl.abort(), 3500);
+      const res = await fetch(`${targetUrl}?t=${Date.now()}`, { cache: "no-store", signal: ctrl.signal });
       clearTimeout(timer);
       if (res.ok) {
         const json = await res.json();
@@ -102,26 +99,8 @@
         localStorage.setItem(REMOTE_LS_KEY, JSON.stringify(activeConfig));
       }
     } catch (_) {
-      activeConfig = deepMerge(DEFAULT_CONFIG, loadLocalOverride());
+      activeConfig = deepMerge(DEFAULT_CONFIG, loadCachedConfig());
     }
-    return activeConfig;
-  }
-
-  function saveAdminConfig(cfg) {
-    const merged = deepMerge(DEFAULT_CONFIG, cfg);
-    merged.updatedAt = new Date().toISOString();
-    activeConfig = merged;
-    try {
-      localStorage.setItem(REMOTE_LS_KEY, JSON.stringify(merged));
-    } catch (_) {}
-    return merged;
-  }
-
-  function resetAdminConfig() {
-    try {
-      localStorage.removeItem(REMOTE_LS_KEY);
-    } catch (_) {}
-    activeConfig = deepMerge(DEFAULT_CONFIG, null);
     return activeConfig;
   }
 
@@ -141,8 +120,6 @@
       if (tag in p) return p[tag] !== false;
       return true;
     },
-    syncFromRemote,
-    saveAdminConfig,
-    resetAdminConfig
+    syncFromRemote
   };
 })();

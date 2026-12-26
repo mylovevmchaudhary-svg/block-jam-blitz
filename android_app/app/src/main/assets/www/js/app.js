@@ -192,9 +192,7 @@
     const st = window.BJB.Storage.state;
     const live = window.BJB.RemoteConfig?.get?.()?.liveOps;
     const totalLevels = Math.max(5000, live?.totalLevels || 5050);
-    const unlockAll = Boolean(live?.unlockAllLevelsForTesting);
-    const actualUnlocked = mode === "classic" ? st.classicLevelUnlocked || 1 : st.gateLevelUnlocked || 1;
-    const unlocked = unlockAll ? totalLevels : actualUnlocked;
+    const unlocked = mode === "classic" ? st.classicLevelUnlocked || 1 : st.gateLevelUnlocked || 1;
 
     document.getElementById("levels-modal-title").textContent =
       mode === "classic"
@@ -202,7 +200,7 @@
         : `Color Gate Saga (${totalLevels.toLocaleString()})`;
 
     const totalPages = Math.ceil(totalLevels / PAGE_SIZE);
-    pickerPage = Math.min(totalPages - 1, Math.floor((actualUnlocked - 1) / PAGE_SIZE));
+    pickerPage = Math.min(totalPages - 1, Math.floor((unlocked - 1) / PAGE_SIZE));
 
     const sel = document.getElementById("level-chapter-select");
     sel.innerHTML = "";
@@ -231,9 +229,9 @@
 
       for (let i = start; i <= end; i++) {
         const btn = document.createElement("button");
-        const locked = !unlockAll && i > unlocked;
-        const completed = i < actualUnlocked;
-        const isCurrent = i === actualUnlocked;
+        const locked = i > unlocked;
+        const completed = i < unlocked;
+        const isCurrent = i === unlocked;
         const isBoss = i % 5 === 0;
         btn.className = `lvl-btn ${locked ? "locked" : ""} ${isCurrent ? "current" : ""} ${isBoss ? "boss" : ""}`;
         btn.disabled = locked;
@@ -270,8 +268,8 @@
         toast(`Enter 1 – ${totalLevels}`);
         return;
       }
-      if (!unlockAll && raw > unlocked) {
-        toast(`Level ${raw} locked! (Enable Unlock All in Admin to test)`);
+      if (raw > unlocked) {
+        toast(`Level ${raw} locked! Complete earlier levels to unlock.`);
         renderPage(Math.floor((raw - 1) / PAGE_SIZE));
         return;
       }

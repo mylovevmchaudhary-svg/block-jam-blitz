@@ -92,8 +92,8 @@
 
     async requestRewarded(placementTag, meta, onReward, onAbort) {
       if (window.BJB.RemoteConfig && !window.BJB.RemoteConfig.isPlacementEnabled(placementTag)) {
-        logEvent(`🚫 Admin disabled ${placementTag}`, 0);
-        window.BJB.UI?.toast("This ad placement is temporarily disabled by Admin.");
+        logEvent(`🚫 Remote config disabled ${placementTag}`, 0);
+        window.BJB.UI?.toast("This reward option is temporarily unavailable.");
         if (onAbort) onAbort();
         return;
       }
@@ -129,7 +129,7 @@
 
     async tryInterstitial(placementTag, onDone) {
       if (window.BJB.RemoteConfig && !window.BJB.RemoteConfig.isPlacementEnabled(placementTag)) {
-        logEvent(`🚫 Admin disabled ${placementTag}`, 0);
+        logEvent(`🚫 Remote config disabled ${placementTag}`, 0);
         if (onDone) onDone(false);
         return false;
       }
@@ -158,8 +158,8 @@
     syncBanner(hideForAction = false) {
       const footer = document.getElementById("ad-banner-footer");
       const st = window.BJB.Storage.state;
-      const bannerDisabledByAdmin = window.BJB.RemoteConfig && !window.BJB.RemoteConfig.isPlacementEnabled("B1_BANNER");
-      if (st.removeAds || hideForAction || bannerDisabledByAdmin) {
+      const bannerDisabledByConfig = window.BJB.RemoteConfig && !window.BJB.RemoteConfig.isPlacementEnabled("B1_BANNER");
+      if (st.removeAds || hideForAction || bannerDisabledByConfig) {
         footer.classList.add("hidden");
         window.BJB.AdBridge.hideBanner();
         if (bannerTimer) {
@@ -193,8 +193,8 @@
 
     async maybeShowAppOpen(forceTest = false) {
       const st = window.BJB.Storage.state;
-      const appOpenDisabledByAdmin = window.BJB.RemoteConfig && !window.BJB.RemoteConfig.isPlacementEnabled("O1_APP_OPEN");
-      if ((st.removeAds || appOpenDisabledByAdmin) && !forceTest) return;
+      const appOpenDisabledByConfig = window.BJB.RemoteConfig && !window.BJB.RemoteConfig.isPlacementEnabled("O1_APP_OPEN");
+      if ((st.removeAds || appOpenDisabledByConfig) && !forceTest) return;
       const now = Date.now();
       if (!forceTest && (st.sessionCount < 2 || now - lastAppOpenAt < 30 * 60 * 1000)) {
         return;
