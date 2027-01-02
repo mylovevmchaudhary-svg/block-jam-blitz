@@ -5,6 +5,9 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -94,3 +97,16 @@ jobs:
         with:
           name: BlockJamBlitz-Release-APK
           path: android_app/app/build/outputs/apk/release/*.apk
+
+      - name: Publish Direct Download Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p release-files
+          cp android_app/app/build/outputs/apk/debug/*.apk release-files/BlockJamBlitz-User-Game.apk
+          cp android_app/app/build/outputs/bundle/release/*.aab release-files/BlockJamBlitz-PlayStore.aab
+          if gh release view latest >/dev/null 2>&1; then
+            gh release upload latest release-files/* --clobber
+          else
+            gh release create latest release-files/* --title "Latest Builds" --notes "Direct installable User Game APK and Play Store AAB"
+          fi
